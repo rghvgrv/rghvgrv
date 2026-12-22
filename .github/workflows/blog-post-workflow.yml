@@ -5,6 +5,9 @@ on:
     - cron: '0 0 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs: 
   update-readme-with-blog: 
     name: Update this repo's README with latest blog posts
@@ -15,3 +18,12 @@ jobs:
         with: 
           max_post_count: "3"
           feed_list: "https://medium.com/feed/@rghvgrv"
+      - name: Refresh shipping timeline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/timeline.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/timeline-*.svg
+          git diff --cached --quiet || { git commit -m "Refresh shipping timeline"; git push; }
